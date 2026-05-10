@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agentgateway-config
+  labels:
+    app: agentgateway
+data:
+  config.yaml: |
+    config:
+      adminAddr: "{{ .Values.service.adminAddr }}"
+    binds:
+      - port: {{ .Values.service.apiPort }}
+        listeners:
+          - routes:
+              - name: default
+                backends:
+                  - ai:
+                      name: {{ .Values.llm.provider }}
+                      hostOverride: {{ .Values.llm.hostOverride }}
+                      pathOverride: {{ .Values.llm.pathOverride }}
+                      provider:
+                        {{ .Values.llm.provider }}:
+                          model: {{ .Values.llm.model }}
+                    policies:
+                      backendAuth:
+                        key: "${{ .Values.apiKeySecret.key }}"
+                      backendTLS:
+                        hostname: {{ .Values.llm.tlsHostname }}

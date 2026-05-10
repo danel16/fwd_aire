@@ -1,0 +1,31 @@
+image:
+  repository: ghcr.io/agentgateway/agentgateway
+  tag: "latest"
+
+service:
+  type: NodePort
+  apiPort: 3000
+  uiPort: 15000
+  adminAddr: "0.0.0.0:15000"
+  nodePorts:
+    api: 30000
+    ui: 30150
+
+llm:
+  provider: openAI
+  model: openai/gpt-oss-120b
+  hostOverride: api.groq.com:443
+  pathOverride: /openai/v1/chat/completions
+  tlsHostname: api.groq.com
+
+apiKeySecret:
+  name: agentgateway-secret
+  key: OPENAI_API_KEY
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
